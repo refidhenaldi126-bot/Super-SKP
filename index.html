@@ -244,6 +244,13 @@ nav{position:relative;z-index:5;display:flex;justify-content:space-around;paddin
 @media(max-width:390px){.sp-pack-grid{grid-template-columns:1fr}.sp-package-card{min-height:150px}.sp-card-desc{min-height:0}.sp-checkout-benefits{gap:5px}.sp-checkout-benefits span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.sp-package-card{transition:none}}
 </style>
+<style id="superskp-entitlement-guard">
+.premium-gate-panel{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);border-radius:14px;padding:16px;color:var(--text,#fff)}
+.premium-gate-panel strong{display:block;font-size:15px;margin-bottom:7px}
+.premium-gate-panel .premium-form-note{margin:6px 0;color:var(--muted,#94a3b8);font-size:13px;line-height:1.55}
+#btnPdf:disabled,#btnDocs:disabled{opacity:.56;cursor:not-allowed;filter:saturate(.6)}
+#twSel:disabled,#twYear:disabled,#twFoto:disabled{opacity:.5;cursor:not-allowed}
+</style>
 </head>
 <body>
 <style>
@@ -533,7 +540,7 @@ c.classList.remove("ksw");void c.offsetWidth;c.classList.add("ksw");c.classList.
    <h2>Paket &amp; Langganan</h2>
    <p class="sub">Pilih paket yang mendukung pekerjaan administrasi SKP-mu.</p>
   </div>
-  <div class="premium-status" id="premiumPlanStatus"><span class="premium-status-dot"></span><span id="premiumPlanStatusText">Paket Gratis</span></div>
+  <div class="premium-status" id="premiumPlanStatus"><span class="premium-status-dot"></span><span id="premiumPlanStatusText">Paket Gratis</span><button class="btn ghost" type="button" onclick="window.superskpRefreshEntitlement&&window.superskpRefreshEntitlement(true)" style="padding:6px 10px;font-size:11px">Periksa status</button></div>
  </div>
  <div class="premium-hero card">
   <div class="premium-hero-copy">
@@ -644,7 +651,10 @@ c.classList.remove("ksw");void c.offsetWidth;c.classList.add("ksw");c.classList.
 
 <script>
 const KEY='superskp:v2';
-const PHOTO_LIMIT=25;
+const FREE_PHOTO_LIMIT=2;
+const PREMIUM_PHOTO_LIMIT=25;
+let PHOTO_LIMIT=FREE_PHOTO_LIMIT;
+let PHOTO_PLAN_STATUS='FREE';
 const P={hex:'M12 2l9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',plus:'M12 5v14M5 12h14',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',print:'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',imp:'M12 3v12M7 10l5 5 5-5M4 21h16',img:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01',x:'M6 6l12 12M18 6L6 18'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const $=id=>document.getElementById(id);
@@ -683,7 +693,7 @@ function openPrev(m){const lm=m==='lamp';$('lamp').style.display=lm?'block':'non
 function closePrev(){var pl=$('pdfLink');if(pl)pl.style.display='none';$('prev').classList.remove('open');$('lamp').style.display='none';$('cetak').style.display=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closePrev()}});
 
-let FOTO={},idb=null,tmpFoto=[];
+let FOTO={},idb=null,tmpFoto=[],tmpFotoOverflow=[];
 function idbOpen(){return new Promise((resolve,reject)=>{try{const q=indexedDB.open('superskp-foto',1);q.onupgradeneeded=()=>q.result.createObjectStore('foto');q.onsuccess=()=>resolve(q.result);q.onerror=(e)=>{console.error('[IndexedDB] Open error:',e);reject(e)};q.onblocked=()=>{console.warn('[IndexedDB] Blocked - close other tabs');toast('Tutup tab lain yang menggunakan SUPER SKP')}}catch(e){console.error('[IndexedDB] Open exception:',e);reject(e)}})}
 function fotoSet(id,arr){if(!idb)return;try{const t=idb.transaction('foto','readwrite');t.onerror=(e)=>{console.error('[IndexedDB] Transaction error:',e);toast('Foto gagal disimpan permanen')};arr.length?t.objectStore('foto').put(arr,id):t.objectStore('foto').delete(id)}catch(e){console.error('[IndexedDB] Set error:',e);toast('Foto gagal disimpan permanen')}}
 async function fotoInit(){
@@ -700,14 +710,25 @@ async function fotoInit(){
   window.fotoSiap=true;
 }
 function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>rej();im.src=r.result};r.readAsDataURL(f)})}
-function thumbsHTML(){return `<div class="thumbs">${tmpFoto.map((s,i)=>`<div class="th"><img src="${s}" alt="Foto ${i+1}"><button type="button" class="ib" onclick="rmFoto(${i})" aria-label="Hapus foto ${i+1}">${ic('x',14)}</button></div>`).join('')}</div><div class="muted">${tmpFoto.length} dari ${PHOTO_LIMIT} foto</div>`}
-async function addFotos(inp){const room=Math.max(0,PHOTO_LIMIT-tmpFoto.length),fs=[...inp.files];inp.value='';if(fs.length>room)toast('Maksimal '+PHOTO_LIMIT+' foto per kegiatan');
- for(const f of fs.slice(0,Math.max(0,room))){try{tmpFoto.push(await shrink(f))}catch(e){toast('Foto tidak dapat dibaca')}}
+function thumbsHTML(){return `<div class="thumbs">${tmpFoto.map((s,i)=>`<div class="th"><img src="${s}" alt="Foto ${i+1}"><button type="button" class="ib" onclick="rmFoto(${i})" aria-label="Hapus foto ${i+1}">${ic('x',14)}</button></div>`).join('')}</div><div class="muted">${tmpFoto.length} dari ${PHOTO_LIMIT} foto${tmpFotoOverflow.length?' · '+tmpFotoOverflow.length+' foto lama disimpan dan tersembunyi pada paket Free':''}</div>`}
+async function addFotos(inp){const limit=PHOTO_LIMIT,room=Math.max(0,limit-tmpFoto.length),fs=[...inp.files];inp.value='';if(room<=0){toast('Paket '+(PHOTO_PLAN_STATUS==='PREMIUM'?'Premium':'Free')+' maksimal '+limit+' foto per kegiatan.');return}if(fs.length>room)toast('Paket '+(PHOTO_PLAN_STATUS==='PREMIUM'?'Premium':'Free')+' maksimal '+limit+' foto per kegiatan');
+ for(const f of fs.slice(0,room)){try{tmpFoto.push(await shrink(f))}catch(e){toast('Foto tidak dapat dibaca')}}
  const b=$('fThumbs');if(b)b.innerHTML=thumbsHTML()}
 function rmFoto(i){tmpFoto.splice(i,1);$('fThumbs').innerHTML=thumbsHTML()}
+function photosForPlan(id){return (FOTO[id]||[]).slice(0,PHOTO_LIMIT)}
+function isPremiumActive(){var e=window.SUPERSKP_ENTITLEMENT;return !!(e&&e.plan==='PREMIUM'&&e.status==='ACTIVE');}
+function premiumGateMarkup(feature){return '<div class="premium-gate-panel"><div style="font-size:28px;margin-bottom:8px">🔒</div><strong>'+safeText(feature)+' tersedia untuk Premium.</strong><p class="premium-form-note">Paket Free tetap dapat mencatat kegiatan harian, memakai maksimal 2 foto per kegiatan, mencetak PDF bulanan secara lokal, dan menyinkronkan Google Sheets pribadi.</p><p class="premium-form-note">Upgrade untuk membuka seluruh rekap triwulan, ekspor ke Google Drive/Docs, hingga 25 foto per kegiatan, dan kuota REPI Bot 50 kali per hari.</p></div>';}
+function showPremiumGate(feature){if(typeof openSheet==='function'){openSheet('Fitur Premium',premiumGateMarkup(feature),function(){go('premium');return true},'Lihat Paket Premium');}else{toast(feature+' hanya tersedia untuk Premium.');go('premium');}}
+async function requirePremiumFeature(feature){try{await refreshPhotoEntitlement(false);}catch(e){}if(isPremiumActive())return true;showPremiumGate(feature||'Fitur ini');return false;}
+function setPhotoEntitlement(ent){const premium=!!(ent&&ent.plan==='PREMIUM'&&ent.status==='ACTIVE');const combined=(tmpFoto||[]).concat(tmpFotoOverflow||[]);PHOTO_PLAN_STATUS=premium?'PREMIUM':'FREE';PHOTO_LIMIT=premium?PREMIUM_PHOTO_LIMIT:FREE_PHOTO_LIMIT;tmpFoto=combined.slice(0,PHOTO_LIMIT);tmpFotoOverflow=combined.slice(PHOTO_LIMIT);const lbl=document.querySelector('label[for="fFile"]');if(lbl)lbl.textContent='Foto kegiatan (maksimal '+PHOTO_LIMIT+')';const inp=$('fFile');if(inp)inp.disabled=tmpFoto.length>=PHOTO_LIMIT;if($('fThumbs'))$('fThumbs').innerHTML=thumbsHTML();const status=$('premiumPlanStatusText');if(status)status.textContent=premium?'Premium Aktif':'Paket Gratis';const btnPdf=$('btnPdf'),btnDocs=$('btnDocs');if(btnPdf){btnPdf.disabled=!premium;btnPdf.title=premium?'Simpan PDF ke Google Drive':'Fitur Premium — simpan PDF ke Google Drive';btnPdf.textContent=premium?'☁ PDF ke Drive':'🔒 PDF ke Drive · Premium';}if(btnDocs){btnDocs.disabled=!premium;btnDocs.title=premium?'Simpan Google Docs ke Drive':'Fitur Premium — Google Docs';btnDocs.textContent=premium?'☁ Docs ke Drive':'🔒 Docs ke Drive · Premium';}window.SUPERSKP_ENTITLEMENT={plan:PHOTO_PLAN_STATUS,status:premium?'ACTIVE':'FREE',photoLimit:PHOTO_LIMIT,dailyAiLimit:premium?50:10,packageId:ent&&ent.packageId||null,expiresAt:ent&&ent.expiresAt||null};if(typeof renderTw==='function')renderTw();}
+async function refreshPhotoEntitlement(showMessage){const base=String(window.SUPERSKP_API_BASE||'').trim().replace(/\/$/,'');const A=window.superskpAuth;const user=A&&A.user?A.user():null;const nip=(S&&S.profil&&S.profil.nip||'').trim();if(!base||!user||!user.email||!nip){setPhotoEntitlement({plan:'FREE',status:'FREE'});if(showMessage)toast(!nip?'Lengkapi NIP pada Profil untuk memeriksa lisensi.':'Login Google diperlukan untuk memeriksa paket.');return window.SUPERSKP_ENTITLEMENT;}try{const token=await A.dapat();const response=await fetch(base+'/api/public/entitlement?nip='+encodeURIComponent(nip),{method:'GET',mode:'cors',credentials:'omit',headers:{Authorization:'Bearer '+token}});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.message||'Status langganan belum dapat diperiksa.');setPhotoEntitlement(data.entitlement||{plan:'FREE',status:'FREE'});if(showMessage)toast(data.entitlement&&data.entitlement.plan==='PREMIUM'?'Lisensi Premium aktif. Semua fitur Premium terbuka.':'Akun berstatus Free. Fitur Premium terkunci.');return window.SUPERSKP_ENTITLEMENT;}catch(error){console.warn('[SUPER SKP] Entitlement check failed; defaulting to Free:',error&&error.message);setPhotoEntitlement({plan:'FREE',status:'FREE'});if(showMessage)toast('Status paket belum terbaca. Untuk keamanan, hak akses Free diterapkan. '+(error&&error.message||''));return window.SUPERSKP_ENTITLEMENT;}}
+window.superskpRefreshEntitlement=refreshPhotoEntitlement;
+async function superskpAiRequest(payload){const base=String(window.SUPERSKP_API_BASE||'').trim().replace(/\/$/,'');if(!base)throw new Error('Backend SUPER SKP belum dikonfigurasi.');const A=window.superskpAuth;if(!A||!A.dapat)throw new Error('Login Google diperlukan untuk menggunakan REPI Bot.');const token=await A.dapat();const body=Object.assign({},payload||{},{nip:(S&&S.profil&&S.profil.nip||'').trim()});const response=await fetch(base+'/api/public/ai',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.message||'REPI Bot belum dapat memproses permintaan.');if(data.entitlement)setPhotoEntitlement(data.entitlement);if(data.usage)toast('Kuota REPI Bot: '+data.usage.used+'/'+data.usage.limit+' penggunaan hari ini.');return data;}
+window.superskpAiRequest=superskpAiRequest;
+document.addEventListener('superskp-token',function(){refreshPhotoEntitlement(false)});
 function lampHTML(tid,per){per=per||perBulan();const p=S.profil,t=S.tupoksi.find(x=>x.id===tid);if(!t)return'';
  const l=listP(per).filter(k=>k.tupoksiId===tid),[y,m]=per.end.split('-').map(Number),endIso=per.end+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0'),U=s=>esc(String(s||'').toUpperCase());
- const rows=l.map((k,i)=>{const im=!per.foto?'':(FOTO[k.id]||[]).map((s,j)=>`<img src="${s}" alt="Foto kegiatan ${i+1}-${j+1}">`).join('');
+ const rows=l.map((k,i)=>{const im=!per.foto?'':photosForPlan(k.id).map((s,j)=>`<img src="${s}" alt="Foto kegiatan ${i+1}-${j+1}">`).join('');
   return `<tr><td>${i+1}</td><td>${im?`<div class="ph">${im}</div>`:'-'}</td><td><span class="pill">${fmt(k.tgl,{day:'numeric',month:'short',year:'numeric'})}</span>${wkt(k)?`<div style="margin-top:4px">${esc(wkt(k))} WIB</div>`:''}</td><td>${esc(k.uraian)}</td><td>${esc(k.ket||'')}</td></tr>`}).join('');
  return `<h1>LAMPIRAN DOKUMENTASI FOTO KEGIATAN SKP</h1><h4>${esc(per.nama.toUpperCase())} - TAHUN ANGGARAN ${per.y}</h4>
  <h5>IDENTITAS PEGAWAI</h5><table><thead><tr><th>Parameter</th><th>Keterangan</th></tr></thead><tbody><tr><td><b>Nama Pegawai</b></td><td>${U(p.nama)}</td></tr><tr><td><b>NIP</b></td><td>${esc(p.nip)}</td></tr><tr><td><b>Jabatan</b></td><td>${esc(p.jabatan)}</td></tr><tr><td><b>Unit Kerja</b></td><td>${esc(p.unit)}</td></tr><tr><td><b>Poin Tupoksi SKP</b></td><td>${esc(t.teks)}</td></tr><tr><td><b>Periode Penilaian</b></td><td>${esc(per.nama)}</td></tr></tbody></table>
@@ -724,23 +745,24 @@ function perTw(){const v=$('twSel').value,y=+$('twYear').value||+bulan.slice(0,4
  if(v==='R')return{nama:'Rekap Triwulan I - IV (Januari - Desember '+y+')',start:y+'-01',end:y+'-12',y,foto:f};
  const q=+v,a=(q-1)*3+1;return{nama:TWN[q]+' '+y+')',start:y+'-'+String(a).padStart(2,'0'),end:y+'-'+String(a+2).padStart(2,'0'),y,foto:f}}
 const listP=per=>S.kegiatan.filter(k=>k.tgl>=per.start+'-01'&&k.tgl<=per.end+'-31').sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:0);
-function renderTw(){const el=$('twList');if(!el)return;const tI=$('twInfo');if(tI){const v=$('twSel').value;tI.textContent=v==='R'?'Gabungan seluruh kegiatan Triwulan I sampai IV (Januari - Desember) dalam satu laporan setahun penuh.':v==='4'?'Triwulan terakhir (Oktober - Desember). Untuk laporan setahun penuh, pilih Rekap Triwulan I - IV.':'Laporan sementara untuk periode 3 bulan ini. Triwulan I sampai IV nanti digabung di Rekap Triwulan I - IV.'}if(!$('twYear').value)$('twYear').value=bulan.slice(0,4);
+function renderTw(){const el=$('twList');if(!el)return;const tI=$('twInfo');if(tI)tI.textContent='Seluruh rekap Triwulan I–IV, per tupoksi, dan gabungan tahunan merupakan fasilitas Premium.';if(!$('twYear').value)$('twYear').value=bulan.slice(0,4);const premium=isPremiumActive();['twSel','twYear','twFoto','twAll'].forEach(function(id){const node=$(id);if(node)node.disabled=!premium;});if(!premium){el.innerHTML='<div class="card premium-locked-card" style="border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);padding:16px;border-radius:14px"><strong>🔒 Rekap Triwulan khusus Premium</strong><p class="muted" style="margin:8px 0 12px">Paket Free tidak dapat membuka, melihat, mencetak, atau mengekspor Rekap Triwulan I, II, III, IV maupun rekap gabungan seluruh tupoksi.</p><button type="button" class="btn" onclick="go(\'premium\')">Lihat Paket Premium</button></div>';const lockedAll=$('twAll');if(lockedAll)lockedAll.textContent='🔒 Rekap Triwulan · Premium';return;}
+ const v=$('twSel').value;if(tI)tI.textContent=v==='R'?'Gabungan Triwulan I–IV dalam satu laporan setahun penuh.':v==='4'?'Triwulan IV (Oktober–Desember).':'Laporan Triwulan '+v+'.';
  const per=perTw(),l=listP(per);
- el.innerHTML=S.tupoksi.map((t,i)=>{const ks=l.filter(k=>k.tupoksiId===t.id),f=ks.reduce((a,k)=>a+(FOTO[k.id]||[]).length,0);
+ el.innerHTML=S.tupoksi.map((t,i)=>{const ks=l.filter(k=>k.tupoksiId===t.id),f=ks.reduce((a,k)=>a+photosForPlan(k.id).length,0);
   return `<div class="lrow"><div class="grow"><span class="tag">${i+1}</span><span class="muted">${ks.length} kegiatan, ${f} foto</span><div class="lt">${esc(t.teks)}</div></div><button class="btn ghost" ${ks.length?'':'disabled'} onclick="printTw('${t.id}')">${ic('print',16)} Cetak PDF</button></div>`}).join('')||'<div class="empty">Tambahkan tupoksi dulu di menu Tupoksi.</div>';
  const n=S.tupoksi.filter(t=>l.some(k=>k.tupoksiId===t.id)).length,b=$('twAll');b.disabled=!n;b.innerHTML=ic('print',18)+' Cetak gabungan semua tupoksi ('+n+')'}
-function printTw(id){$('lamp').innerHTML=lampHTML(id,perTw());openPrev('lamp')}
-function printTwAll(){const per=perTw(),l=listP(per),ids=S.tupoksi.filter(t=>l.some(k=>k.tupoksiId===t.id)).map(t=>t.id);if(!ids.length){toast('Belum ada kegiatan di periode ini');return}
+async function printTw(id){if(!await requirePremiumFeature('Rekap Triwulan per tupoksi'))return;$('lamp').innerHTML=lampHTML(id,perTw());openPrev('lamp')}
+async function printTwAll(){if(!await requirePremiumFeature('Rekap Triwulan gabungan'))return;const per=perTw(),l=listP(per),ids=S.tupoksi.filter(t=>l.some(k=>k.tupoksiId===t.id)).map(t=>t.id);if(!ids.length){toast('Belum ada kegiatan di periode ini');return}
  $('lamp').innerHTML=ids.map(i=>lampHTML(i,per)).join('<div class="pgb"></div>');openPrev('lamp')}
 function wkt(k){return [k.jam,k.jamAkhir].filter(Boolean).join(' - ').replace(/:/g,'.')}
 function printTup(id){$('lamp').innerHTML=lampHTML(id);openPrev('lamp')}
 function printAll(){const ids=S.tupoksi.filter(t=>list().some(k=>k.tupoksiId===t.id)).map(t=>t.id);if(!ids.length){toast('Belum ada kegiatan di bulan ini');return}
  $('lamp').innerHTML=ids.map(i=>lampHTML(i)).join('<div class="pgb"></div>');openPrev('lamp')}
 function renderLamp(){const el=$('lampList');if(!el)return;const l=list();
- el.innerHTML=S.tupoksi.map((t,i)=>{const ks=l.filter(k=>k.tupoksiId===t.id),f=ks.reduce((a,k)=>a+(FOTO[k.id]||[]).length,0);
+ el.innerHTML=S.tupoksi.map((t,i)=>{const ks=l.filter(k=>k.tupoksiId===t.id),f=ks.reduce((a,k)=>a+photosForPlan(k.id).length,0);
   return `<div class="lrow"><div class="grow"><span class="tag">${i+1}</span><span class="muted">${ks.length} kegiatan, ${f} foto</span><div class="lt">${esc(t.teks)}</div></div><button class="btn ghost" ${ks.length?'':'disabled'} onclick="printTup('${t.id}')">${ic('print',16)} Cetak PDF</button></div>`}).join('')||'<div class="empty">Tambahkan tupoksi dulu di menu Tupoksi.</div>';
  const n=S.tupoksi.filter(t=>l.some(k=>k.tupoksiId===t.id)).length,b=$('lampAll');b.disabled=!n;b.innerHTML=ic('print',18)+' Cetak gabungan semua tupoksi ('+n+')'}
-function saveProfil(){['nama','nip','jabatan','unit','atasan','nipAtasan'].forEach(k=>S.profil[k]=$('p_'+k).value.trim());save();render();toast('Profil tersimpan')}
+function saveProfil(){['nama','nip','jabatan','unit','atasan','nipAtasan'].forEach(k=>S.profil[k]=$('p_'+k).value.trim());save();render();if(window.superskpRefreshEntitlement)window.superskpRefreshEntitlement(false);toast('Profil tersimpan')}
 function copyBackup(){const t=JSON.stringify(S);
  const fb=()=>openSheet('Salin cadangan',`<p class="muted" style="margin:8px 0">Pilih semua teks di bawah, lalu salin dan simpan di tempat aman.</p><textarea rows="6" readonly onfocus="this.select()">${esc(t)}</textarea>`,null,'Tutup');
  try{navigator.clipboard.writeText(t).then(()=>toast('Cadangan disalin'),fb)}catch(e){fb()}}
@@ -754,19 +776,19 @@ function delTup(id){const n=S.kegiatan.filter(k=>k.tupoksiId===id).length;
  ask(n?`Tupoksi ini dipakai ${n} kegiatan. Kegiatan tetap ada, tetapi tanpa nomor tupoksi.`:'Hapus tupoksi ini?',()=>{S.tupoksi=S.tupoksi.filter(x=>x.id!==id);save();render()})}
 function openKeg(id){
  if(!S.tupoksi.length){toast('Tambahkan tupoksi dulu');go('tupoksi');return}
- const k=S.kegiatan.find(x=>x.id===id)||{tgl:today(),tupoksiId:S.tupoksi[0].id,uraian:'',output:'',jam:'',jamAkhir:'',ket:'Kegiatan sudah dilaksanakan'};tmpFoto=(FOTO[id]||[]).slice();
+ const k=S.kegiatan.find(x=>x.id===id)||{tgl:today(),tupoksiId:S.tupoksi[0].id,uraian:'',output:'',jam:'',jamAkhir:'',ket:'Kegiatan sudah dilaksanakan'};const oldPhotos=(FOTO[id]||[]).slice();tmpFoto=oldPhotos.slice(0,PHOTO_LIMIT);tmpFotoOverflow=oldPhotos.slice(PHOTO_LIMIT);
  const opts=S.tupoksi.map((t,i)=>`<option value="${t.id}" ${t.id===k.tupoksiId?'selected':''}>${i+1}. ${esc(t.teks.slice(0,60))}</option>`).join('');
  openSheet(id?'Ubah kegiatan':'Tambah kegiatan',`<label for="fTgl">Tanggal</label><input type="date" id="fTgl" value="${k.tgl}"><label for="fTup">Tupoksi</label><select id="fTup">${opts}</select><label for="fUr">Uraian kegiatan</label><textarea id="fUr" rows="4">${esc(k.uraian)}</textarea><label for="fOut">Output atau hasil</label><input id="fOut" value="${esc(k.output)}"><div class="two"><div><label for="fJam">Jam mulai</label><input type="time" id="fJam" value="${esc(k.jam)}"></div><div><label for="fJam2">Jam selesai</label><input type="time" id="fJam2" value="${esc(k.jamAkhir)}"></div></div><label for="fKet">Keterangan pendukung</label><input id="fKet" value="${esc(k.ket)}"><label for="fFile">Foto kegiatan (maksimal ${PHOTO_LIMIT})</label><input type="file" id="fFile" accept="image/*" multiple onchange="addFotos(this)"><div id="fThumbs">${thumbsHTML()}</div>`,()=>{
   const d={tgl:$('fTgl').value,tupoksiId:$('fTup').value,uraian:$('fUr').value.trim(),output:$('fOut').value.trim(),jam:$('fJam').value,jamAkhir:$('fJam2').value,ket:$('fKet').value.trim()};
   if(!d.tgl||!d.uraian){toast('Tanggal dan uraian wajib diisi');return false}
-  if(d.jam&&d.jamAkhir&&d.jamAkhir<d.jam){toast('Jam selesai harus setelah jam mulai');return false}const kid=id||uid();if(id)Object.assign(k,d);else S.kegiatan.push({id:kid,...d});FOTO[kid]=tmpFoto.slice();fotoSet(kid,FOTO[kid]);
+  if(d.jam&&d.jamAkhir&&d.jamAkhir<d.jam){toast('Jam selesai harus setelah jam mulai');return false}const kid=id||uid();if(id)Object.assign(k,d);else S.kegiatan.push({id:kid,...d});FOTO[kid]=tmpFoto.concat(tmpFotoOverflow);fotoSet(kid,FOTO[kid]);tmpFotoOverflow=[];
   bulan=d.tgl.slice(0,7);save();render();toast('Kegiatan tersimpan')})}
 function delKeg(id){ask('Hapus kegiatan ini?',()=>{S.kegiatan=S.kegiatan.filter(x=>x.id!==id);delete FOTO[id];fotoSet(id,[]);save();render()})}
 
 const list=()=>S.kegiatan.filter(k=>k.tgl.startsWith(bulan)).sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:0);
 const tno=id=>{const i=S.tupoksi.findIndex(t=>t.id===id);return i<0?'-':i+1};
 function hariKerja(b){const[y,m]=b.split('-').map(Number),n=new Date(y,m,0).getDate();let c=0;for(let d=1;d<=n;d++){const w=new Date(y,m-1,d).getDay();if(w&&w<6)c++}return c}
-function card(k,full){return `<div class="card item"><div class="row"><div class="grow"><span class="tag">Tupoksi ${tno(k.tupoksiId)}</span>${(FOTO[k.id]||[]).length?`<span class="tag">${FOTO[k.id].length} foto</span>`:''}<span class="muted">${fmt(k.tgl,{weekday:'short',day:'numeric',month:'short'})}${wkt(k)?', '+esc(wkt(k)):''}</span>
+function card(k,full){return `<div class="card item"><div class="row"><div class="grow"><span class="tag">Tupoksi ${tno(k.tupoksiId)}</span>${photosForPlan(k.id).length?`<span class="tag">${photosForPlan(k.id).length} foto</span>`:''}<span class="muted">${fmt(k.tgl,{weekday:'short',day:'numeric',month:'short'})}${wkt(k)?', '+esc(wkt(k)):''}</span>
  <p>${esc(k.uraian)}</p>${k.output?`<div class="out">Output: ${esc(k.output)}</div>`:''}</div>
  ${full?`<button class="ib" onclick="openKeg('${k.id}')" aria-label="Ubah kegiatan">${ic('edit',18)}</button><button class="ib del" onclick="delKeg('${k.id}')" aria-label="Hapus kegiatan">${ic('trash',18)}</button>`:''}</div></div>`}
 function renderKeg(){
@@ -795,7 +817,7 @@ function render(){
  <div class="ttd"><div><br>Atasan langsung,<br><br><br><br><u>${esc(p.atasan)}</u><br>NIP. ${esc(p.nipAtasan)}</div><div>Purwakarta, ${fmt(today(),{day:'numeric',month:'long',year:'numeric'})}<br>Pegawai yang melaporkan,<br><br><br><br><u>${esc(p.nama)}</u><br>NIP. ${esc(p.nip)}</div></div>`;
 }
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||22));
-(async()=>{await fotoInit();render();})();
+(async()=>{await fotoInit();render();await refreshPhotoEntitlement();})();
 </script>
 <script>
 (function(){
@@ -996,7 +1018,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e
       throw e;
     });
   }
-  function simpanPdf(){
+  async function simpanPdf(){
+    if(!await requirePremiumFeature("Simpan PDF ke Google Drive")) return;
     if(!A.user()){ toast("Masuk dengan Google dulu"); return; }
     if(pdfSibuk) return;
     var lamp=document.getElementById("lamp").style.display==="block", el=document.getElementById(lamp?"lamp":"cetak");
@@ -1169,7 +1192,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e
       throw e;
     });
   }
-  function simpanDocs(){
+  async function simpanDocs(){
+    if(!await requirePremiumFeature("Buat dan simpan Google Docs")) return;
     if(!A.user()){ toast("Masuk dengan Google dulu"); return; }
     if(docsSibuk) return;
     var lamp=document.getElementById("lamp").style.display==="block", el=document.getElementById(lamp?"lamp":"cetak");
@@ -1312,7 +1336,7 @@ if(so){
 <script>
 /* Bot AI: rapikan uraian kegiatan lewat perantara Google Apps Script (kunci Gemini tidak ada di sini) */
 (function(){
-var PROXY="https://script.google.com/macros/s/AKfycbwnHERNNW8WKn2oM_XpuCvn9r4uv8rQfZGVq3uiyWFxF_gbWa3dtIOZ5tR7NMiRj_ly/exec";
+/* AI calls are routed through Cloudflare Worker for entitlement and quota enforcement. */
 var $=function(i){return document.getElementById(i)};
 var SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg>';
 function info(t){if(typeof toast==="function")toast(t)}
@@ -1335,11 +1359,8 @@ async function jalan(){
   btn.classList.add("ld");lbl.textContent="Merapikan...";box.hidden=true;
   try{
     var tup="";try{var sel=$("fTup"),tt=S.tupoksi.find(function(x){return x.id===sel.value});if(tt)tup=tt.teks}catch(e){}
-    var token=await window.superskpAuth.dapat();
     var prompt="Rapikan uraian kegiatan berikut menjadi 1 sampai 2 kalimat dalam bahasa Indonesia baku dan formal, diawali kata kerja, tanpa menambah fakta atau angka yang tidak ada di uraian.\n"+(tup?"Tupoksi terkait: "+tup+"\n":"")+"Uraian: "+teks;
-    var res=await fetch(PROXY,{method:"POST",body:JSON.stringify({token:token,prompt:prompt})});
-    var data=await res.json();
-    if(data.error)throw new Error(data.error);
+    var data=await window.superskpAiRequest({prompt:prompt});
     var t=String(data.text||"").replace(/\*\*/g,"").replace(/^[\s"'\u201c\u201d]+|[\s"'\u201c\u201d]+$/g,"");
     if(!t)throw new Error("Jawaban kosong.");
     hasil(box,t);
@@ -1361,7 +1382,7 @@ window.openSheet=function(){var r=os.apply(this,arguments);try{pasang()}catch(e)
 <script>
 /* Bot AI melayang "REPI Bot": tanya SKP atau hal lain, lewat perantara Apps Script */
 (function(){
-var PROXY="https://script.google.com/macros/s/AKfycbwnHERNNW8WKn2oM_XpuCvn9r4uv8rQfZGVq3uiyWFxF_gbWa3dtIOZ5tR7NMiRj_ly/exec";
+/* AI calls are routed through Cloudflare Worker for entitlement and quota enforcement. */
 var $=function(i){return document.getElementById(i)};
 var msgs=[],busy=false,uid=0;
 function mas(){var k=++uid;return '<svg class="mas" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rc'+k+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#6366f1"/></linearGradient><linearGradient id="rh'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#b9c9ff"/></linearGradient></defs><g class="flame"><ellipse cx="32" cy="55" rx="6" ry="4" fill="#22e0ff"/></g><g class="cape"><path d="M20 34C9 38 6 50 11 61c8-5 14-9 21-10 7 1 13 5 21 10 5-11 2-23-9-27z" fill="url(#rc'+k+')"/></g><rect x="23" y="36" width="18" height="15" rx="7" fill="#12306e" stroke="#22e0ff" stroke-width="1.2"/><circle cx="32" cy="43.5" r="3.2" fill="#22e0ff"/><circle cx="15.5" cy="24" r="3" fill="#6366f1"/><circle cx="48.5" cy="24" r="3" fill="#6366f1"/><rect x="17" y="11" width="30" height="26" rx="12" fill="url(#rh'+k+')"/><rect x="21.5" y="18" width="21" height="12" rx="6" fill="#0a1535"/><g class="eyes"><circle cx="27.5" cy="24" r="2.4" fill="#22e0ff"/><circle cx="36.5" cy="24" r="2.4" fill="#22e0ff"/></g><path d="M32 11V6" stroke="#b9c9ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="5" r="2.2" fill="#a855f7"/></svg>'}
@@ -1396,10 +1417,7 @@ async function kirim(t){
   add("u",t);msgs.push({role:"user",text:t});inp.value="";inp.style.height="";
   var ty=typing();bot.classList.add("think");pn.classList.add("think");
   try{
-    var token=await window.superskpAuth.dapat();
-    var res=await fetch(PROXY,{method:"POST",body:JSON.stringify({token:token,messages:msgs.slice(-10)})});
-    var data=await res.json();
-    if(data.error)throw new Error(data.error);
+    var data=await window.superskpAiRequest({messages:msgs.slice(-10)});
     var a=String(data.text||"").trim();if(!a)throw new Error("Jawaban kosong.");
     ty.remove();add("b",a);msgs.push({role:"bot",text:a});
   }catch(e){
@@ -1900,8 +1918,9 @@ nav[aria-label="Menu utama"] .ni-premium{color:#c7d2fe}
  async function syncRequestToBackend(r){
   var base=String(window.SUPERSKP_API_BASE||'').trim().replace(/\/$/,'');
   if(!base)return {configured:false};
-  if(r.backendSynced)return {configured:true,synced:true};
-  var response=await fetch(base+'/api/public/requests',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientRef:r.ref,packageId:r.periodKey,name:r.name,nip:r.nip,unit:r.unit,paymentMethod:'QRIS_DANA'})});
+  var auth=window.superskpAuth;if(!auth||!auth.dapat)throw new Error('Login Google diperlukan untuk menyinkronkan permintaan.');
+  var accessToken=await auth.dapat();
+  var response=await fetch(base+'/api/public/requests',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({clientRef:r.ref,packageId:r.periodKey,name:r.name,nip:r.nip,unit:r.unit,paymentMethod:'QRIS_DANA'})});
   var data=await response.json().catch(function(){return {}});
   if(!response.ok||!data.success)throw new Error(data.message||'Server belum menerima permintaan pembayaran.');
   r.backendSynced=true;r.backendStatus=data.request&&data.request.status||'PENDING';
@@ -1915,7 +1934,7 @@ nav[aria-label="Menu utama"] .ni-premium{color:#c7d2fe}
   // Buka tab kosong saat masih dalam event klik agar tidak diblokir setelah proses jaringan.
   var waTab=window.open('about:blank','_blank');
   var apiConfigured=!!String(window.SUPERSKP_API_BASE||'').trim();
-  if(apiConfigured&&!r.backendSynced){
+  if(apiConfigured){
    try{
     await syncRequestToBackend(r);
     if(typeof toast==='function')toast('Invoice tercatat di Dashboard Admin. Membuka WhatsApp…');
