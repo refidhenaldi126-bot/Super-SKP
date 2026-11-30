@@ -1334,46 +1334,87 @@ if(so){
 })();
 </script>
 <script>
-/* Bot AI: rapikan uraian kegiatan lewat perantara Google Apps Script (kunci Gemini tidak ada di sini) */
+/* SUPER SKP AI: Rapikan, Buatkan Uraian, dan Variasi — seluruhnya melalui Cloudflare Worker */
 (function(){
-/* AI calls are routed through Cloudflare Worker for entitlement and quota enforcement. */
 var $=function(i){return document.getElementById(i)};
 var SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg>';
+var riwayatUraian=[];
+var tupoksiRiwayat="";
 function info(t){if(typeof toast==="function")toast(t)}
 function pesan(box,t){box.className="air err";box.textContent="";var p=document.createElement("p");p.textContent=t;box.appendChild(p);box.hidden=false}
-function hasil(box,t){
+function bersihkanHasilAI(data){
+  return String(data&&data.text||"").replace(/\*\*/g,"").replace(/^[\s"'\u201c\u201d]+|[\s"'\u201c\u201d]+$/g,"").replace(/^[-*•\d.)\s]+/,"").trim();
+}
+function hasil(box,t,judul){
   var ta=$("fUr");box.className="air";box.textContent="";
-  var b=document.createElement("b");b.textContent="Saran AI";
+  var b=document.createElement("b");b.textContent=judul||"Saran AI";
   var p=document.createElement("p");p.textContent=t;
   var r=document.createElement("div");r.className="ra";
-  var ok=document.createElement("button");ok.type="button";ok.className="btn";ok.textContent="Pakai";
+  var ok=document.createElement("button");ok.type="button";ok.className="btn";ok.textContent="Gunakan uraian ini";
   var no=document.createElement("button");no.type="button";no.className="btn ghost";no.textContent="Tutup";
-  ok.onclick=function(){ta.value=t;box.hidden=true;info("Uraian diganti")};
+  ok.onclick=function(){ta.value=t;box.hidden=true;info("Uraian dimasukkan. Pastikan sesuai kegiatan yang benar-benar dilaksanakan.")};
   no.onclick=function(){box.hidden=true};
   r.appendChild(ok);r.appendChild(no);box.appendChild(b);box.appendChild(p);box.appendChild(r);box.hidden=false;
 }
-async function jalan(){
+function konteksTupoksi(){
+  try{var sel=$("fTup"),tt=S.tupoksi.find(function(x){return x.id===sel.value});return tt?String(tt.teks||"").trim():""}catch(e){return ""}
+}
+async function jalanRapi(){
   var ta=$("fUr"),btn=$("aiRapi"),box=$("aiHasil"),lbl=btn.querySelector("span"),teks=ta.value.trim();
   if(teks.length<5){info("Tulis uraian dulu");ta.focus();return}
   if(!navigator.onLine){pesan(box,"Tidak ada internet. Coba lagi nanti.");return}
-  btn.classList.add("ld");lbl.textContent="Merapikan...";box.hidden=true;
+  btn.disabled=true;btn.classList.add("ld");lbl.textContent="Merapikan...";box.hidden=true;
   try{
-    var tup="";try{var sel=$("fTup"),tt=S.tupoksi.find(function(x){return x.id===sel.value});if(tt)tup=tt.teks}catch(e){}
-    var prompt="Rapikan uraian kegiatan berikut menjadi 1 sampai 2 kalimat dalam bahasa Indonesia baku dan formal, diawali kata kerja, tanpa menambah fakta atau angka yang tidak ada di uraian.\n"+(tup?"Tupoksi terkait: "+tup+"\n":"")+"Uraian: "+teks;
+    var tup=konteksTupoksi();
+    var prompt="Rapikan uraian kegiatan berikut menjadi 1 sampai 2 kalimat dalam bahasa Indonesia baku dan formal, diawali kata kerja, tanpa menambah fakta, angka, lokasi, atau rincian yang tidak ada pada teks. Jangan mengubah makna kegiatan.\n"+(tup?"Tupoksi terkait: "+tup+"\n":"")+"Uraian: "+teks;
     var data=await window.superskpAiRequest({prompt:prompt});
-    var t=String(data.text||"").replace(/\*\*/g,"").replace(/^[\s"'\u201c\u201d]+|[\s"'\u201c\u201d]+$/g,"");
+    var t=bersihkanHasilAI(data);
     if(!t)throw new Error("Jawaban kosong.");
-    hasil(box,t);
+    hasil(box,t,"Hasil perapian AI");
   }catch(e){
     pesan(box,e instanceof TypeError?"Gagal terhubung ke perantara. Periksa internet lalu coba lagi.":"Gagal: "+(e&&e.message||e));
-  }finally{btn.classList.remove("ld");lbl.textContent="Rapikan dengan AI"}
+  }finally{btn.disabled=false;btn.classList.remove("ld");lbl.textContent="Rapikan dengan AI"}
+}
+async function buatUraianSKP(variasi){
+  var ta=$("fUr"),btn=variasi?$("aiVariasi"):$("aiBuat"),btnLain=$("aiVariasi"),box=$("aiHasil");
+  if(!navigator.onLine){pesan(box,"Tidak ada internet. Coba lagi nanti.");return}
+  var tup=konteksTupoksi();
+  if(!tup){info("Pilih Tupoksi terlebih dahulu.");$("fTup")&&$("fTup").focus();return}
+  if(!variasi||tupoksiRiwayat!==tup){riwayatUraian=[];tupoksiRiwayat=tup}
+  var konteks=ta.value.trim();
+  var sebelumnya=riwayatUraian.slice(-8);
+  var tambahan=sebelumnya.length?"\nHasil yang sudah diberikan dan WAJIB dihindari, baik kalimat maupun ide/objek kegiatan yang terlalu mirip:\n"+sebelumnya.map(function(x,i){return (i+1)+". "+x}).join("\n"):"";
+  var prompt="Buatkan SATU contoh uraian kegiatan harian SKP yang baru berdasarkan Tupoksi berikut.\nTupoksi: "+tup+"\n"+(konteks?"Konteks tambahan dari pengguna (gunakan hanya bila relevan): "+konteks+"\n":"")+"Ketentuan: tulis satu kalimat bahasa Indonesia baku dan formal, diawali kata kerja aktif, spesifik dan masuk akal dalam lingkup Tupoksi. Pilih aktivitas, objek kerja, dan sudut kegiatan yang bervariasi; jangan sekadar menyalin Tupoksi atau mengulang frasa generik. Jangan mengarang angka, nama orang, tanggal, hasil terukur, lokasi rinci, atau klaim bahwa kegiatan sudah dilakukan. Ini hanya CONTOH/IDE yang wajib disesuaikan dengan pekerjaan yang benar-benar dilaksanakan pengguna. Berikan hanya kalimat uraian, tanpa nomor, judul, penjelasan, atau tanda kutip."+tambahan;
+  var lbl=btn.querySelector("span"),labelAwal=lbl?lbl.textContent:btn.textContent;
+  btn.disabled=true;btn.classList.add("ld");if(btnLain)btnLain.disabled=true;
+  if(lbl)lbl.textContent=variasi?"Mencari variasi...":"Membuat uraian...";
+  else btn.textContent=variasi?"Mencari variasi...":"Membuat uraian...";
+  box.hidden=true;
+  try{
+    var data=await window.superskpAiRequest({prompt:prompt});
+    var t=bersihkanHasilAI(data);
+    if(!t)throw new Error("Jawaban kosong.");
+    var norm=function(x){return String(x||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()};
+    if(sebelumnya.some(function(x){return norm(x)===norm(t)}))throw new Error("AI menghasilkan uraian yang sama dengan saran sebelumnya. Tekan Coba Variasi Lain untuk meminta alternatif berikutnya.");
+    riwayatUraian.push(t);if(riwayatUraian.length>8)riwayatUraian.shift();
+    hasil(box,t,variasi?"Variasi uraian SKP":"Contoh uraian SKP");
+  }catch(e){
+    pesan(box,e instanceof TypeError?"Gagal terhubung ke perantara. Periksa internet lalu coba lagi.":"Gagal: "+(e&&e.message||e));
+  }finally{
+    btn.disabled=false;btn.classList.remove("ld");
+    if(lbl)lbl.textContent=labelAwal;else btn.textContent=labelAwal;
+    if(btnLain)btnLain.disabled=riwayatUraian.length===0;
+  }
 }
 function pasang(){
   var ta=$("fUr");if(!ta||$("aiRapi"))return;
   var w=document.createElement("div");w.className="aiw";
-  w.innerHTML='<button type="button" class="btn ghost aib" id="aiRapi">'+SPARK+'<span>Rapikan dengan AI</span></button><div class="ain">Teks uraian dikirim ke Gemini. Periksa kembali hasilnya sebelum dipakai.</div><div class="air" id="aiHasil" hidden></div>';
+  w.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><button type="button" class="btn ghost aib" id="aiRapi">'+SPARK+'<span>Rapikan dengan AI</span></button><button type="button" class="btn" id="aiBuat">'+SPARK+' <span>Buatkan Uraian SKP</span></button><button type="button" class="btn ghost" id="aiVariasi" disabled>↻ <span>Coba Variasi Lain</span></button></div><div class="ain">Semua fitur AI menggunakan kuota harian yang sama. Contoh uraian wajib disesuaikan dengan kegiatan yang benar-benar dilaksanakan.</div><div class="air" id="aiHasil" hidden></div>';
   ta.insertAdjacentElement("afterend",w);
-  $("aiRapi").onclick=jalan;
+  $("aiRapi").onclick=jalanRapi;
+  $("aiBuat").onclick=function(){buatUraianSKP(false)};
+  $("aiVariasi").onclick=function(){buatUraianSKP(true)};
+  $("fTup")&&$("fTup").addEventListener("change",function(){riwayatUraian=[];tupoksiRiwayat=konteksTupoksi();$("aiVariasi").disabled=true});
 }
 var os=window.openSheet;
 window.openSheet=function(){var r=os.apply(this,arguments);try{pasang()}catch(e){}return r};
