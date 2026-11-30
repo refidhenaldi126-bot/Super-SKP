@@ -1,61 +1,171 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kebijakan Privasi - SUPER SKP</title>
-<style>
-  body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;max-width:780px;margin:0 auto;padding:24px;color:#1e293b;background:#f8fafc}
-  h1{font-size:1.6rem;margin-bottom:8px}
-  h2{font-size:1.2rem;margin-top:28px;color:#0f172a}
-  p,li{margin-bottom:10px}
-  .meta{color:#64748b;font-size:.95rem;margin-bottom:24px}
-  a{color:#2563eb}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06143A">
+  <meta name="description" content="Kebijakan Privasi SUPER SKP tentang akses Google, penyimpanan lokal, sinkronisasi Google Sheets, layanan backend, langganan, dan pemrosesan REPI Bot.">
+  <title>Kebijakan Privasi — SUPER SKP</title>
+  <style>
+    :root{color-scheme:light;--navy:#06143a;--blue:#0a2a7a;--cyan:#087f9e;--ink:#17233b;--muted:#52617a;--line:#dce4ef;--paper:#fff;--bg:#f3f6fc;--note:#eff8ff;--warn:#fff7e8}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:linear-gradient(180deg,#eaf0ff 0,#f6f8fc 280px,var(--bg) 100%);font:16px/1.72 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+    .shell{max-width:980px;margin:0 auto;padding:34px 22px 64px}
+    header{color:#fff;background:linear-gradient(120deg,var(--navy),var(--blue) 62%,#124c91);border:1px solid #ffffff20;border-radius:24px;padding:30px clamp(22px,5vw,48px);box-shadow:0 18px 50px #0a2a7a22}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+    .mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#22e0ff,#8b5cf6);color:#06143a;font-weight:900;font-size:20px}
+    .brand strong{display:block;letter-spacing:.12em;font-size:13px}.brand small{display:block;color:#c7d9f4;font-size:11px;letter-spacing:.08em}
+    h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.03em}
+    header p{max-width:730px;margin:0;color:#dce9ff}
+    .meta{margin-top:20px;color:#bcd4fa;font-size:13px}
+    .layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:22px;align-items:start;margin-top:22px}
+    nav,.content{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #10234b09}
+    nav{position:sticky;top:18px;padding:18px}
+    nav b{display:block;margin:0 0 10px;color:var(--navy);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+    nav a{display:block;padding:6px 0;color:#354763;text-decoration:none;font-size:13px;line-height:1.45}
+    nav a:hover{color:#087f9e;text-decoration:underline}
+    .content{padding:clamp(22px,4vw,38px)}
+    section{scroll-margin-top:20px;padding:0 0 25px;margin:0 0 25px;border-bottom:1px solid var(--line)}
+    section:last-child{border:0;padding-bottom:0;margin-bottom:0}
+    h2{font-size:21px;line-height:1.3;color:var(--navy);margin:0 0 12px}
+    h3{font-size:16px;color:#1b3566;margin:18px 0 6px}
+    p{margin:0 0 12px}ul,ol{padding-left:22px;margin:8px 0 13px}li{margin:5px 0}
+    .note{background:var(--note);border:1px solid #c9e8fa;border-left:4px solid #0a8ab0;border-radius:12px;padding:14px 16px;margin:14px 0}
+    .warning{background:var(--warn);border:1px solid #f3d9a7;border-left:4px solid #c47a14;border-radius:12px;padding:14px 16px;margin:14px 0}
+    .note strong,.warning strong{display:block;margin-bottom:4px}
+    .muted{color:var(--muted)}
+    a{color:#075eaa;overflow-wrap:anywhere}
+    .contact{padding:16px;border-radius:13px;background:#f4f7ff;border:1px solid var(--line)}
+    footer{font-size:12px;color:#61708a;text-align:center;padding:24px 10px 0}
+    @media(max-width:760px){.shell{padding:18px 12px 40px}.layout{grid-template-columns:1fr;gap:14px}nav{position:static}nav div{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}header{border-radius:18px;padding:24px 20px}.content{border-radius:16px}}
+    @media(max-width:420px){nav div{grid-template-columns:1fr}.content{padding:21px 17px}h2{font-size:19px}}
+  </style>
 </head>
 <body>
-  <h1>Kebijakan Privasi SUPER SKP</h1>
-  <p class="meta">Terakhir diperbarui: 28 Oktober 2026</p>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="mark" aria-hidden="true">S</div><div><strong>SUPER SKP</strong><small>NexaCrest · Kebijakan Privasi</small></div></div>
+      <h1>Kebijakan Privasi SUPER SKP</h1>
+      <p>Dokumen ini menjelaskan data yang diproses ketika Anda menggunakan SUPER SKP, termasuk login Google, penyimpanan di perangkat, sinkronisasi Google Sheets, pengelolaan akun dan lisensi, serta layanan AI REPI Bot.</p>
+      <div class="meta">Terakhir diperbarui: 30 November 2026</div>
+    </header>
 
-  <p>SUPER SKP (“Aplikasi”) adalah aplikasi web untuk membantu pegawai menyusun dan mendokumentasikan Sasaran Kinerja Pegawai (SKP) harian, lampiran foto, serta rekap triwulan. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi dengan instansi pemerintah tertentu.</p>
+    <div class="layout">
+      <nav aria-label="Daftar isi">
+        <b>Daftar isi</b>
+        <div>
+          <a href="#ruang-lingkup">1. Ruang lingkup</a>
+          <a href="#data">2. Data yang diproses</a>
+          <a href="#lokal-google">3. Perangkat dan Google</a>
+          <a href="#backend">4. Backend, identitas, lisensi</a>
+          <a href="#ai">5. REPI Bot dan layanan AI</a>
+          <a href="#pihak-ketiga">6. Pihak ketiga</a>
+          <a href="#retensi">7. Retensi dan penghapusan</a>
+          <a href="#keamanan">8. Keamanan</a>
+          <a href="#hak">9. Hak pengguna</a>
+          <a href="#perubahan">10. Perubahan dan kontak</a>
+        </div>
+      </nav>
 
-  <h2>1. Data yang Kami Akses</h2>
-  <p>Saat Anda masuk dengan Google, Aplikasi meminta akses terbatas ke data Google Anda dengan tujuan berikut:</p>
-  <ul>
-    <li><strong>Profil dasar Google</strong> (nama, alamat email, foto profil) — untuk menampilkan identitas Anda di dalam Aplikasi.</li>
-    <li><strong>Google Drive & Google Sheets</strong> — untuk membuat dan mengelola folder “SUPER SKP”, menyimpan data kegiatan, foto kegiatan, serta file PDF/Google Docs laporan di akun Google Drive milik Anda sendiri.</li>
-  </ul>
-  <p>Aplikasi <strong>tidak</strong> membaca, mengubah, atau menghapus file lain di Drive Anda di luar folder yang dibuat oleh Aplikasi.</p>
+      <main class="content">
+        <section id="ruang-lingkup">
+          <h2>1. Ruang lingkup</h2>
+          <p>SUPER SKP adalah aplikasi web yang membantu pengguna mencatat kegiatan SKP, mengelola profil dan tugas pokok/fungsi, menyimpan dokumentasi, menyinkronkan data ke akun Google milik pengguna, serta membuat keluaran laporan. SUPER SKP dikembangkan secara independen dan tidak mewakili atau berafiliasi dengan instansi pemerintah tertentu.</p>
+          <p>Kebijakan ini berlaku untuk aplikasi SUPER SKP, halaman akun/langganan, dan layanan backend yang digunakan aplikasi. Layanan Google, Cloudflare, WhatsApp, DANA, Google Apps Script, dan penyedia AI juga memiliki kebijakan privasinya masing-masing.</p>
+        </section>
 
-  <h2>2. Cara Data Digunakan & Disimpan</h2>
-  <ul>
-    <li>Data kegiatan, profil pegawai, tupoksi, dan foto disimpan secara lokal di perangkat Anda (localStorage dan IndexedDB) serta disinkronkan ke Google Sheets dan Google Drive milik akun Google yang Anda gunakan.</li>
-    <li>Pengembang Aplikasi <strong>tidak memiliki server</strong> yang menyimpan data pribadi atau file Anda. Semua data berada di perangkat Anda dan/atau akun Google Anda.</li>
-    <li>Foto kegiatan diunggah ke folder Drive Anda dan digunakan hanya untuk keperluan laporan lampiran SKP.</li>
-  </ul>
+        <section id="data">
+          <h2>2. Data yang diproses</h2>
+          <p>Jenis data yang diproses bergantung pada fitur yang Anda gunakan. Data dapat mencakup:</p>
+          <ul>
+            <li><strong>Identitas Google:</strong> Google subject/user ID, alamat email, nama, dan informasi profil dasar yang diberikan melalui Google Sign-In.</li>
+            <li><strong>Profil kepegawaian yang Anda masukkan:</strong> nama, NIP, jabatan, unit kerja, nama atasan, dan NIP atasan.</li>
+            <li><strong>Data pekerjaan:</strong> tupoksi, uraian kegiatan, tanggal, output, jam kegiatan, keterangan, dan data rekap.</li>
+            <li><strong>Dokumentasi:</strong> foto kegiatan yang Anda pilih dan simpan di aplikasi.</li>
+            <li><strong>Data akun dan layanan:</strong> pengajuan verifikasi NIP, status verifikasi, permintaan langganan, nomor referensi/invoice, paket, nominal, status pembayaran, status dan masa berlaku lisensi.</li>
+            <li><strong>Data operasional:</strong> catatan tindakan administrator/audit yang berkaitan dengan pengelolaan akun, verifikasi, pembayaran, dan lisensi, serta penghitung penggunaan AI harian.</li>
+            <li><strong>Data REPI Bot:</strong> prompt atau pesan yang Anda kirimkan ketika memakai fitur AI.</li>
+          </ul>
+          <p>Jangan memasukkan kata sandi, token, dokumen rahasia, data pribadi pihak lain, atau informasi kedinasan yang dibatasi ke dalam kolom AI atau konten yang tidak berwenang Anda bagikan.</p>
+        </section>
 
-  <h2>3. Berbagi Data dengan Pihak Ketiga</h2>
-  <p>Kami tidak menjual, menyewakan, atau membagikan data Anda kepada pihak ketiga untuk tujuan pemasaran. Data hanya diproses melalui layanan Google (Drive, Sheets, OAuth) sesuai izin yang Anda berikan.</p>
+        <section id="lokal-google">
+          <h2>3. Penyimpanan pada perangkat dan layanan Google</h2>
+          <h3>Penyimpanan lokal</h3>
+          <p>Data aplikasi disimpan secara lokal di browser/perangkat melalui <code>localStorage</code> dan <code>IndexedDB</code>. Dokumentasi foto kegiatan disimpan di IndexedDB perangkat dan tidak diunggah satu per satu ke Google Drive melalui sinkronisasi rutin. Penghapusan data browser, profil browser, atau perangkat dapat menghilangkan salinan lokal yang belum dicadangkan atau disinkronkan.</p>
+          <h3>Google Sheets</h3>
+          <p>Jika Anda mengaktifkan sinkronisasi, aplikasi membuat atau menggunakan spreadsheet <strong>SUPER SKP DATA</strong> pada akun Google Anda. Data yang disinkronkan mencakup profil (termasuk nama, NIP, jabatan, unit, atasan, dan NIP atasan), tupoksi, serta catatan kegiatan. Kolom foto pada data kegiatan tidak berisi file foto; foto tetap disimpan lokal.</p>
+          <h3>Google Drive dan hasil ekspor</h3>
+          <p>Aplikasi menggunakan izin Google OAuth <code>openid</code>, <code>email</code>, <code>profile</code>, dan <code>drive.file</code>. Izin Drive digunakan untuk file yang dibuat atau dipilih/digunakan aplikasi. Folder aplikasi dapat dibuat di Drive Anda. File PDF atau Google Docs hanya diunggah ketika Anda secara aktif memilih fitur ekspor/simpan ke Drive. Jika foto dimasukkan ke hasil laporan yang diekspor, salinan foto tersebut menjadi bagian dari berkas ekspor.</p>
+          <div class="note"><strong>Kontrol pengguna</strong>Anda mengendalikan akun Google, spreadsheet, folder, dan file ekspor di Drive Anda. Memutuskan koneksi atau mencabut izin Google tidak otomatis menghapus file yang sudah berada di akun Google Anda.</div>
+        </section>
 
-  <h2>4. Retensi & Penghapusan Data</h2>
-  <ul>
-    <li>Anda dapat menghapus data lokal kapan saja melalui menu Akun di dalam Aplikasi.</li>
-    <li>Anda dapat menghapus folder “SUPER SKP” dan file terkait di Google Drive Anda sendiri.</li>
-    <li>Anda dapat mencabut akses Aplikasi kapan saja melalui pengaturan keamanan Akun Google (https://myaccount.google.com/permissions).</li>
-  </ul>
+        <section id="backend">
+          <h2>4. Backend, identitas, dan lisensi</h2>
+          <p>SUPER SKP menggunakan Cloudflare Worker dan Cloudflare D1 untuk menjalankan layanan akun dan langganan. Saat fitur terkait digunakan, backend dapat memproses Google user ID, email, nama, NIP, unit kerja, status pengajuan/verifikasi identitas, data pelanggan, permintaan langganan, invoice/referensi pembayaran, status pembayaran, paket dan lisensi, masa berlaku lisensi, catatan audit administrator, serta penghitung penggunaan AI harian.</p>
+          <p>Data tersebut digunakan untuk mengikat identitas Google dengan NIP, memeriksa status akun dan hak akses, mengelola permintaan paket, memverifikasi pembayaran secara administratif, menerbitkan atau mengubah lisensi, mencegah penyalahgunaan, dan menjaga jejak tindakan administratif. D1 merupakan penyimpanan layanan akun/langganan; bukan tempat penyimpanan utama seluruh jurnal kegiatan atau foto SKP.</p>
+          <p>Google Sheets juga dapat digunakan sebagai cermin/ledger operasional tertentu. Sumber status pembayaran dan lisensi pada backend adalah database D1, bukan semata-mata tampilan spreadsheet.</p>
+          <p>Untuk pembayaran QRIS DANA Merchant, status pembayaran diverifikasi secara manual oleh administrator. Aplikasi dapat menyiapkan ringkasan permintaan untuk dikirim melalui WhatsApp. Bukti pembayaran yang Anda kirim langsung melalui WhatsApp berada pada layanan WhatsApp dan ditangani sesuai pilihan serta kebijakan layanan tersebut; bukti itu tidak otomatis berarti file telah tersimpan di SUPER SKP.</p>
+        </section>
 
-  <h2>5. Keamanan</h2>
-  <p>Aplikasi menggunakan autentikasi Google OAuth 2.0. Token akses dikelola secara aman di sisi klien. Karena data disimpan di akun Google Anda, keamanan juga bergantung pada praktik keamanan akun Google Anda.</p>
+        <section id="ai">
+          <h2>5. REPI Bot dan layanan AI</h2>
+          <p>Ketika REPI Bot digunakan, browser mengirimkan prompt/pesan, NIP dari profil, dan Google OAuth access token ke endpoint Cloudflare Worker SUPER SKP melalui koneksi HTTPS. Worker memvalidasi identitas Google dan mencocokkan NIP dengan ikatan identitas yang terdaftar. Worker menggunakan D1 untuk menghitung kuota penggunaan AI harian.</p>
+          <p>Berdasarkan kode Worker yang ditinjau untuk versi ini, Worker kemudian mengirimkan access token dan prompt/pesan ke URL perantara Google Apps Script yang dikonfigurasi oleh pengelola. NIP digunakan oleh Worker untuk pemeriksaan identitas dan tidak dimasukkan ke payload yang diteruskan Worker ke URL perantara pada alur kode yang ditinjau.</p>
+          <div class="warning"><strong>Informasi pemrosesan lanjutan belum sepenuhnya terverifikasi</strong>Kode Google Apps Script dan konfigurasi penyedia/model AI di belakangnya belum ditinjau secara independen. Karena itu, nama penyedia AI akhir, lokasi pemrosesan, pencatatan/retensi prompt oleh perantara atau penyedia AI, dan penggunaan data oleh penyedia tersebut belum dapat dipastikan dalam kebijakan ini. Jangan gunakan REPI Bot untuk data rahasia/terbatas atau dokumen kedinasan yang belum mendapat persetujuan dan penilaian resmi. Pengelola perlu memperbarui informasi ini setelah audit perantara dan penyedia AI selesai.</div>
+          <p>Penghitung penggunaan AI harian disimpan pada backend sebagai data kuota. Kode Worker yang ditinjau mencatat identitas principal yang di-hash, tanggal penggunaan, dan jumlah penggunaan pada tabel kuota; ini tidak sama dengan menyimpan isi prompt di tabel penghitung tersebut. Hal ini tidak menjamin bahwa layanan perantara atau penyedia AI tidak memiliki log atau retensi tersendiri.</p>
+        </section>
 
-  <h2>6. Hak Pengguna</h2>
-  <p>Anda berhak mengakses, memperbaiki, atau menghapus data yang terkait dengan penggunaan Aplikasi. Karena data berada di akun Google dan perangkat Anda, sebagian besar kontrol ada di tangan Anda.</p>
+        <section id="pihak-ketiga">
+          <h2>6. Pihak ketiga dan pemrosesan oleh layanan lain</h2>
+          <p>Untuk menjalankan fitur yang Anda pilih, data dapat diproses oleh penyedia berikut:</p>
+          <ul>
+            <li><strong>Google:</strong> Sign-In/OAuth, verifikasi profil, Google Sheets, dan Google Drive.</li>
+            <li><strong>Cloudflare:</strong> hosting Worker dan penyimpanan database D1 untuk layanan akun, identitas, langganan, lisensi, dan kuota.</li>
+            <li><strong>Google Apps Script dan penyedia AI yang dikonfigurasi:</strong> perantara untuk permintaan REPI Bot, dengan keterbatasan verifikasi yang dijelaskan pada Bagian 5.</li>
+            <li><strong>DANA, bank, dan WhatsApp:</strong> ketika Anda melakukan pembayaran QRIS atau memilih mengirim informasi/bukti pembayaran melalui WhatsApp.</li>
+          </ul>
+          <p>Setiap penyedia memproses data menurut layanan, konfigurasi, dan kebijakan privasinya masing-masing. Infrastruktur cloud dapat memproses data di lokasi yang ditentukan oleh penyedia; SUPER SKP tidak menjanjikan bahwa seluruh pemrosesan selalu berlangsung di satu wilayah geografis tertentu.</p>
+          <p>Pengelola tidak menggunakan data yang dijelaskan di sini untuk menjual profil pribadi pengguna. Data dibagikan hanya sejauh diperlukan untuk menjalankan fitur yang Anda pilih, memenuhi proses akun/langganan, menjaga keamanan, atau menindaklanjuti kewajiban yang berlaku.</p>
+        </section>
 
-  <h2>7. Perubahan Kebijakan</h2>
-  <p>Kami dapat memperbarui Kebijakan Privasi ini. Perubahan akan diumumkan dengan memperbarui tanggal “Terakhir diperbarui” di halaman ini. Penggunaan berkelanjutan setelah perubahan dianggap sebagai persetujuan terhadap kebijakan yang diperbarui.</p>
+        <section id="retensi">
+          <h2>7. Retensi dan penghapusan data</h2>
+          <ul>
+            <li><strong>Data lokal:</strong> dapat dihapus melalui fitur aplikasi atau pengaturan penyimpanan browser. Pastikan sinkronisasi/ekspor telah dilakukan sebelum menghapusnya.</li>
+            <li><strong>Google Sheets/Drive:</strong> Anda dapat menghapus spreadsheet, folder, dan file ekspor dari akun Google Anda sendiri.</li>
+            <li><strong>Backend D1:</strong> data identitas, transaksi, lisensi, dan audit disimpan selama diperlukan untuk administrasi akun, layanan langganan, rekonsiliasi, keamanan, dan penelusuran tindakan. Belum ada satu jangka waktu retensi otomatis yang dapat dijanjikan untuk seluruh kategori data.</li>
+            <li><strong>Data perantara/AI:</strong> masa retensi oleh Google Apps Script atau penyedia/model AI belum dapat dipastikan sebelum kode dan kebijakan penyedia tersebut ditinjau.</li>
+          </ul>
+          <p>Untuk meminta akses, koreksi, atau penghapusan data backend, hubungi pengelola melalui alamat pada Bagian 10 dan sertakan informasi akun yang diperlukan untuk verifikasi. Permintaan akan ditinjau; data yang masih diperlukan untuk transaksi, status lisensi, keamanan, atau jejak audit mungkin tidak dapat dihapus seketika. File yang sudah tersimpan di Google Drive atau layanan pihak ketiga perlu dikelola pada layanan tersebut.</p>
+          <p>Anda dapat mencabut akses aplikasi melalui <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Pengaturan keamanan Akun Google</a>. Pencabutan izin menghentikan akses OAuth berikutnya, tetapi tidak otomatis menghapus salinan data yang sudah tersimpan di perangkat, Google Sheets/Drive, backend, atau layanan pihak ketiga.</p>
+        </section>
 
-  <h2>8. Kontak</h2>
-  <p>Jika Anda memiliki pertanyaan mengenai kebijakan ini atau penggunaan data, silakan hubungi kami melalui email: <strong>[refidhenaldi126@gmail.com]</strong></p>
+        <section id="keamanan">
+          <h2>8. Keamanan</h2>
+          <p>Aplikasi menggunakan Google OAuth untuk autentikasi dan koneksi HTTPS ke endpoint Google serta backend yang dikonfigurasi. Akses backend memerlukan validasi identitas untuk fitur akun, verifikasi, lisensi, dan AI. Pengguna tetap bertanggung jawab menjaga keamanan perangkat, browser, akun Google, serta tidak membagikan access token atau kredensial.</p>
+          <p>Tidak ada sistem yang dapat dijamin bebas dari risiko. Kebijakan ini tidak menyatakan bahwa SUPER SKP memiliki sertifikasi ISO 27001, sertifikasi BSSN, hasil penetration test, atau persetujuan resmi instansi tertentu. Kesesuaian untuk data kedinasan harus dinilai oleh instansi pemilik data berdasarkan klasifikasi, arsitektur, kontrak, dan hasil pengujian aktual.</p>
+        </section>
 
-  <p style="margin-top:40px;font-size:.9rem;color:#64748b">Dengan menggunakan SUPER SKP, Anda menyetujui praktik yang dijelaskan dalam Kebijakan Privasi ini.</p>
+        <section id="hak">
+          <h2>9. Hak dan tanggung jawab pengguna</h2>
+          <p>Anda dapat memeriksa dan memperbaiki data profil/kegiatan melalui aplikasi, mengelola file pada akun Google sendiri, mencabut izin Google, dan mengajukan permintaan terkait data backend. Anda bertanggung jawab memastikan data yang dimasukkan benar, memiliki dasar kewenangan untuk diproses, serta tidak mengunggah atau mengirim data pihak lain tanpa hak.</p>
+          <p>Jika menggunakan aplikasi untuk pekerjaan instansi, pastikan penggunaan Google, sinkronisasi, ekspor, dan fitur AI telah sesuai dengan kebijakan serta persetujuan unit kerja yang berwenang.</p>
+        </section>
+
+        <section id="perubahan">
+          <h2>10. Perubahan kebijakan dan kontak</h2>
+          <p>Kebijakan ini dapat diperbarui ketika fitur, backend, penerima data, penyedia AI, atau cara pemrosesan berubah. Versi baru akan dipublikasikan pada halaman ini dengan tanggal pembaruan terbaru. Tinjau kembali kebijakan sebelum menggunakan fitur yang berubah.</p>
+          <div class="contact">
+            <strong>Kontak pengelola SUPER SKP</strong>
+            <p class="muted">Untuk pertanyaan, permintaan akses/koreksi/penghapusan, atau pelaporan masalah privasi:</p>
+            <a href="mailto:refidhenaldi126@gmail.com">refidhenaldi126@gmail.com</a>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer>© 2026 SUPER SKP · Kebijakan Privasi</footer>
+  </div>
 </body>
 </html>
