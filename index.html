@@ -512,6 +512,13 @@ c.classList.remove("ksw");void c.offsetWidth;c.classList.add("ksw");c.classList.
   <label for="p_jabatan">Jabatan</label><input id="p_jabatan"><label for="p_unit">Unit kerja</label><input id="p_unit">
   <label for="p_atasan">Nama atasan langsung</label><input id="p_atasan"><label for="p_nipAtasan">NIP atasan</label><input id="p_nipAtasan" inputmode="numeric">
   <button class="btn full" onclick="saveProfil()">Simpan profil</button></div>
+ <div class="card" id="googleNipBindingCard">
+  <h3>Pengikatan Akun Google &amp; NIP</h3>
+  <p class="muted" style="margin:4px 0 10px">Satu akun Google hanya dapat terikat pada satu NIP, dan satu NIP hanya dapat terikat pada satu akun Google. Login pengguna tetap menggunakan Google.</p>
+  <div id="googleNipBindingStatus" class="premium-form-note" role="status">Status identitas belum diperiksa.</div>
+  <button class="btn full" id="googleNipRegisterBtn" type="button">Ajukan verifikasi NIP</button>
+  <small class="muted" style="display:block;margin-top:8px">NIP akan berstatus menunggu sampai diperiksa Super Admin. Fitur Premium hanya dibuka setelah verifikasi.</small>
+ </div>
  <div class="card"><h3>Cadangan data</h3><p class="muted" style="margin:4px 0 10px">Data tersimpan di browser ini saja. Salin cadangan secara berkala, lalu pulihkan di perangkat lain. Foto tidak ikut tersalin.</p>
   <div class="tools"><button class="btn ghost" onclick="copyBackup()"><span data-ic="copy" data-s="18"></span> Salin cadangan</button><button class="btn ghost" onclick="openRestore()"><span data-ic="imp" data-s="18"></span> Pulihkan</button></div></div>
 </section>
@@ -1334,7 +1341,8 @@ if(so){
 })();
 </script>
 <script>
-/* SUPER SKP AI: Rapikan, Buatkan Uraian, dan Variasi — seluruhnya melalui Cloudflare Worker */
+/* SUPER SKP AI: perapian, pembuatan uraian, dan variasi melalui Cloudflare Worker.
+   Semua request memakai superskpAiRequest agar kuota AI tetap satu jalur. */
 (function(){
 var $=function(i){return document.getElementById(i)};
 var SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg>';
@@ -1385,9 +1393,9 @@ async function buatUraianSKP(variasi){
   var sebelumnya=riwayatUraian.slice(-8);
   var tambahan=sebelumnya.length?"\nHasil yang sudah diberikan dan WAJIB dihindari, baik kalimat maupun ide/objek kegiatan yang terlalu mirip:\n"+sebelumnya.map(function(x,i){return (i+1)+". "+x}).join("\n"):"";
   var prompt="Buatkan SATU contoh uraian kegiatan harian SKP yang baru berdasarkan Tupoksi berikut.\nTupoksi: "+tup+"\n"+(konteks?"Konteks tambahan dari pengguna (gunakan hanya bila relevan): "+konteks+"\n":"")+"Ketentuan: tulis satu kalimat bahasa Indonesia baku dan formal, diawali kata kerja aktif, spesifik dan masuk akal dalam lingkup Tupoksi. Pilih aktivitas, objek kerja, dan sudut kegiatan yang bervariasi; jangan sekadar menyalin Tupoksi atau mengulang frasa generik. Jangan mengarang angka, nama orang, tanggal, hasil terukur, lokasi rinci, atau klaim bahwa kegiatan sudah dilakukan. Ini hanya CONTOH/IDE yang wajib disesuaikan dengan pekerjaan yang benar-benar dilaksanakan pengguna. Berikan hanya kalimat uraian, tanpa nomor, judul, penjelasan, atau tanda kutip."+tambahan;
-  var lbl=btn.querySelector("span"),labelAwal=lbl?lbl.textContent:btn.textContent;
+  var label=btn.querySelector("span"),labelAwal=label?label.textContent:btn.textContent;
   btn.disabled=true;btn.classList.add("ld");if(btnLain)btnLain.disabled=true;
-  if(lbl)lbl.textContent=variasi?"Mencari variasi...":"Membuat uraian...";
+  if(label)label.textContent=variasi?"Mencari variasi...":"Membuat uraian...";
   else btn.textContent=variasi?"Mencari variasi...":"Membuat uraian...";
   box.hidden=true;
   try{
@@ -1402,7 +1410,7 @@ async function buatUraianSKP(variasi){
     pesan(box,e instanceof TypeError?"Gagal terhubung ke perantara. Periksa internet lalu coba lagi.":"Gagal: "+(e&&e.message||e));
   }finally{
     btn.disabled=false;btn.classList.remove("ld");
-    if(lbl)lbl.textContent=labelAwal;else btn.textContent=labelAwal;
+    if(label)label.textContent=labelAwal;else btn.textContent=labelAwal;
     if(btnLain)btnLain.disabled=riwayatUraian.length===0;
   }
 }
@@ -1420,6 +1428,7 @@ var os=window.openSheet;
 window.openSheet=function(){var r=os.apply(this,arguments);try{pasang()}catch(e){}return r};
 })();
 </script>
+
 <script>
 /* Bot AI melayang "REPI Bot": tanya SKP atau hal lain, lewat perantara Apps Script */
 (function(){
@@ -1998,6 +2007,79 @@ nav[aria-label="Menu utama"] .ni-premium{color:#c7d2fe}
  window.openPremiumRequest=openRequest;window.renderPremiumPage=getStatus;window.copyPremiumRequest=copyRequest;window.sendPremiumRequestWhatsApp=sendWhatsApp;window.clearPremiumRequest=clearRequest;
  document.addEventListener('DOMContentLoaded',getStatus);getStatus();
 })();</script>
+
+<script>
+/* SUPER SKP Google <-> NIP identity binding. Google remains the only customer sign-in method. */
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var statusEl,button,verified=false,pending=false,busy=false;
+  function base(){return String(window.SUPERSKP_API_BASE||'').trim().replace(/\/$/,'')}
+  function show(message,kind){
+    if(!statusEl)return;
+    statusEl.textContent=message;
+    statusEl.style.borderLeft='4px solid '+(kind==='ok'?'#16a34a':kind==='warn'?'#d97706':kind==='bad'?'#dc2626':'#64748b');
+    statusEl.style.padding='10px 12px';statusEl.style.borderRadius='10px';statusEl.style.background='rgba(148,163,184,.08)';
+  }
+  async function token(){
+    var A=window.superskpAuth;
+    if(!A||typeof A.dapat!=='function')throw new Error('Login Google diperlukan.');
+    return A.dapat();
+  }
+  async function api(path,options){
+    var t=await token(),b=base();if(!b)throw new Error('Backend SUPER SKP belum dikonfigurasi.');
+    var res=await fetch(b+path,Object.assign({method:'GET',mode:'cors',credentials:'omit',headers:{Authorization:'Bearer '+t}},options||{}));
+    var data=await res.json().catch(function(){return {}});
+    if(!res.ok||!data.success)throw new Error(data.message||'Permintaan identitas gagal.');
+    return data;
+  }
+  function statusLabel(i){
+    if(!i||i.status==='NOT_REGISTERED')return 'Belum diajukan. Simpan NIP pada Profil, lalu ajukan verifikasi.';
+    if(i.status==='PENDING')return 'MENUNGGU VERIFIKASI — NIP '+i.nip+' sudah diajukan. Akun FREE dapat digunakan; akses Premium menunggu pemeriksaan Super Admin.'+(i.adminNote?' Catatan Admin: '+i.adminNote:'');
+    if(i.status==='VERIFIED')return 'TERVERIFIKASI — NIP '+i.nip+' terikat pada akun Google '+(i.email||'ini')+'. Pemulihan atau perubahan ikatan hanya melalui Super Admin.';
+    if(i.status==='REJECTED')return 'PENGAJUAN DITOLAK — periksa catatan Admin, perbaiki profil, lalu ajukan kembali.'+(i.adminNote?' Catatan Admin: '+i.adminNote:'');
+    return 'Status identitas: '+i.status;
+  }
+  async function refresh(){
+    if(!statusEl)return;
+    try{
+      var data=await api('/api/public/identity/status');
+      var i=data.identity||{status:'NOT_REGISTERED'};
+      verified=i.status==='VERIFIED';pending=i.status==='PENDING';show(statusLabel(i),verified?'ok':pending?'warn':i.status==='REJECTED'?'bad':'');
+      var nip=$('p_nip');if(nip)nip.readOnly=verified||pending;
+      if(typeof window.superskpRefreshEntitlement==='function')await window.superskpRefreshEntitlement(false);
+      if(button){button.disabled=busy||verified||pending;button.textContent=verified?'NIP sudah terikat dan terverifikasi':pending?'Menunggu verifikasi Super Admin':'Ajukan verifikasi NIP';}
+    }catch(e){show(e.message||'Status identitas belum dapat diperiksa.');if(button)button.disabled=busy;}
+  }
+  async function submit(){
+    if(busy)return;
+    var nip=String($('p_nip')&&$('p_nip').value||'').replace(/\s/g,'');
+    var name=String($('p_nama')&&$('p_nama').value||'').trim();
+    var unit=String($('p_unit')&&$('p_unit').value||'').trim();
+    if(!/^\d{18}$/.test(nip)){show('NIP harus terdiri dari 18 angka. Periksa kolom NIP pada Profil.','bad');$('p_nip')&&$('p_nip').focus();return;}
+    if(!name){show('Lengkapi nama pegawai pada Profil terlebih dahulu.','bad');$('p_nama')&&$('p_nama').focus();return;}
+    busy=true;if(button){button.disabled=true;button.textContent='Mengirim pengajuan...';}
+    try{
+      var data=await api('/api/public/identity/register',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({nip:nip,displayName:name,unitName:unit})});
+      show(data.message||'Pengajuan identitas terkirim.','warn');
+      await refresh();
+    }catch(e){show(e.message||'Pengajuan identitas gagal.','bad');}
+    finally{busy=false;if(button)button.disabled=verified||pending;}
+  }
+  function init(){
+    var section=$('profil');if(!section)return;
+    statusEl=$('googleNipBindingStatus');button=$('googleNipRegisterBtn');
+    if(button)button.addEventListener('click',submit);
+    if(button)button.disabled=false;
+    document.addEventListener('superskp-token',refresh);
+    // Periksa otomatis hanya bila sesi Google telah tersimpan; tidak memunculkan login baru.
+    var A=window.superskpAuth,user=A&&A.user&&A.user();
+    if(user&&user.sub)setTimeout(refresh,250);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.SUPERSKP_IDENTITY={refresh:refresh,submit:submit};
+})();
+</script>
 
 </body>
 </html>
