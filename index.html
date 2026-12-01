@@ -396,13 +396,6 @@ nav{position:relative;z-index:5;display:flex;justify-content:space-around;paddin
     <section class="kp kp1">
       <img class="klogo" id="klogo" alt="Logo SUPER SKP E-Kinerja ASN">
       <h2>Masuk ke <em>SUPER SKP</em></h2>
-      <form class="kf" id="fLokal" novalidate>
-        <label class="kin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input id="lUser" type="text" placeholder="Username / NIP" aria-label="Username atau NIP" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-        <label class="kin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="lPass" type="password" placeholder="Kata sandi" aria-label="Kata sandi" autocomplete="current-password"><button type="button" class="keye" id="lEye" aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
-        <p id="pesanLokal" role="alert"></p>
-        <button id="btnLokal" type="submit">Masuk</button>
-      </form>
-      <div class="kor"><span>atau</span></div>
       <button id="btnLogin" type="button">Masuk dengan Google</button>
       <p id="pesanLogin" role="status"></p>
       <p class="knote">Login Google menyinkronkan data kegiatan ke Google Sheet pribadi. Foto tidak diunggah satu per satu; hanya dokumen PDF/Docs yang kamu ekspor yang disimpan ke Google Drive.</p>
@@ -430,7 +423,14 @@ c.classList.remove("ksw");void c.offsetWidth;c.classList.add("ksw");c.classList.
   var CID="1067862646049-1554qudkl58lpla37j7bsb2gk98h55ku.apps.googleusercontent.com";
   var SCOPE="https://www.googleapis.com/auth/drive.file openid email profile";
   var UK="superskp_user", kunci=document.getElementById("kunci"), pesan=document.getElementById("pesanLogin"), tombol=document.getElementById("btnLogin"), client=null;
-  function baca(){ try{ return JSON.parse(localStorage.getItem(UK)||"null"); }catch(e){ return null; } }
+  function baca(){
+    try{
+      var u=JSON.parse(localStorage.getItem(UK)||"null");
+      // Migrasi aman: sesi dari login lokal lama tidak lagi valid setelah login lokal dihapus.
+      if(u&&u.lokal){ localStorage.removeItem(UK); return null; }
+      return u;
+    }catch(e){ return null; }
+  }
   function pasang(u){ var av=document.getElementById("av"); if(av&&u){ av.textContent=String(u.name||u.email||"R").trim().charAt(0).toUpperCase(); av.title=u.email||""; av.style.cursor="pointer"; } }
   var tunggu=null;
   window.superskpAuth={ token:null, exp:0, user:baca,
@@ -472,7 +472,11 @@ c.classList.remove("ksw");void c.offsetWidth;c.classList.add("ksw");c.classList.
           })
           .catch(function(){ pesan.textContent="Gagal membaca data akun. Periksa internet lalu coba lagi."; tombol.disabled=false; });
       },
-      error_callback:function(){ if(tunggu){ tunggu.gagal(new Error("popup")); tunggu=null; return; } pesan.textContent="Jendela login ditutup atau diblokir browser."; tombol.disabled=false; }
+      error_callback:function(){
+        if(tunggu){ tunggu.gagal(new Error("popup")); tunggu=null; return; }
+        pesan.textContent="Login Google tidak selesai. Jika Google menampilkan origin_mismatch, daftarkan origin ini di Google Cloud Console: "+location.origin;
+        tombol.disabled=false;
+      }
     });
     return true;
   }
@@ -1247,6 +1251,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e
     openSheet("Akun",h,function(){
       var hapus=document.getElementById("fHapus").checked;
       if(hapus&&tunda&&!confirm("Perubahan yang belum tersinkron akan hilang. Tetap hapus data di perangkat ini?")) return false;
+      if(hapus&&!confirm("Hapus seluruh data SUPER SKP pada perangkat ini, termasuk foto lokal? Tindakan ini tidak dapat dibatalkan.")) return false;
       keluar(hapus);
     },"Keluar");
   }
@@ -1610,12 +1615,6 @@ nav[aria-label="Menu utama"] .ni.active{color:#67e8f9}
 #kunci .keye{display:flex;background:none;border:0;padding:4px;color:inherit;cursor:pointer}
 #kunci .kor{display:flex;align-items:center;gap:10px;color:#8da2cf;font-size:11.5px}
 #kunci .kor:before,#kunci .kor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
-#pesanLokal{margin:0;min-height:16px;color:#fca5a5;font-size:12.5px;line-height:1.4}
-#btnLokal{position:relative;padding:14px 18px;border:0;border-radius:14px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f8bff,#8b5cff);box-shadow:0 10px 28px rgba(70,110,255,.5);cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .25s}
-#btnLokal:hover{box-shadow:0 14px 36px rgba(34,224,255,.45)}
-#btnLokal:active{transform:scale(.97)}
-#btnLokal.anb{padding-left:54px;padding-right:22px}
-#btnLokal.anb .ico{left:20px;width:24px;height:24px}
 #kunci #btnLogin{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);box-shadow:none}
 #kunci #btnLogin:hover{background:rgba(255,255,255,.12);box-shadow:none}
 .kshake{animation:kshake .4s}
@@ -1627,39 +1626,6 @@ nav[aria-label="Menu utama"] .ni.active{color:#67e8f9}
 }
 </style>
 <script>
-/* Login username / NIP. Catatan: ini kunci tampilan di perangkat, bukan pengaman data. */
-(function(){
-var AKUN=[{u:"admin",h:"223da1599094fb9143b76641b17212d4270848ac163b233ce2d4ad0bffabc2f0",nama:"Admin"}];
-var $=function(i){return document.getElementById(i)};
-var f=$("fLokal"),btn=$("btnLokal"),ps=$("pesanLokal"),gagal=0,tutupSampai=0;
-if(!f)return;
-if(window.rraAnim)rraAnim.build(btn,"in","Masuk");
-function pesan(t){ps.textContent=t||""}
-async function sandi(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
-$("lEye").onclick=function(){var i=$("lPass");i.type=i.type==="password"?"text":"password"};
-f.addEventListener("submit",async function(e){
-  e.preventDefault();pesan("");
-  var u=$("lUser").value.trim().toLowerCase(),p=$("lPass").value,now=Date.now();
-  if(now<tutupSampai){pesan("Terlalu banyak percobaan. Coba lagi dalam "+Math.ceil((tutupSampai-now)/1000)+" detik.");return}
-  if(!u||!p){pesan("Isi username/NIP dan kata sandi.");return}
-  if(!(window.crypto&&crypto.subtle)){pesan("Buka aplikasi lewat alamat https agar login bisa dipakai.");return}
-  var h=await sandi("superskp-rra|"+u+"|"+p),a=AKUN.filter(function(x){return x.u===u&&x.h===h})[0];
-  if(!a){
-    gagal++;f.classList.remove("kshake");void f.offsetWidth;f.classList.add("kshake");
-    if(gagal>=5){tutupSampai=Date.now()+30000;gagal=0;pesan("Terlalu banyak percobaan. Coba lagi dalam 30 detik.")}
-    else pesan("Username/NIP atau kata sandi salah.");
-    return;
-  }
-  var user={email:a.u+"@lokal",name:a.nama,sub:"lokal-"+a.u,lokal:true};
-  var masuk=function(){try{localStorage.setItem("superskp_user",JSON.stringify(user))}catch(e){}location.reload()};
-  if(window.rraAnim)rraAnim.play(btn,masuk);else masuk();
-});
-/* Login lokal tidak punya izin Google: beri pesan yang jelas untuk fitur yang butuh Google */
-var A=window.superskpAuth;
-if(A&&A.dapat){var asli=A.dapat;A.dapat=function(p){var u=null;try{u=A.user()}catch(e){}
-  if(u&&u.lokal)return Promise.reject(new Error("Fitur ini perlu login Google. Keluar, lalu masuk dengan Google."));
-  return asli.call(A,p)}}
-})();
 </script>
 <style id="rraFix4">
 /* Bilah tombol pratinjau laporan: selalu terbaca (tema terang maupun gelap), rapi di HP, dan menempel di atas saat digulir */
